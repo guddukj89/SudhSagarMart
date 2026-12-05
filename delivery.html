@@ -1745,21 +1745,68 @@ function setDutyUI(on){
 }
 
 async function toggleDuty(){
-  if(!partnerId) return toast("Partner account not ready");
-  const next=partnerData.dutyStatus!=="online";
-  
-if(next){
-  toast("Pehle slot book karein aur store par QR scan karein.");
-  return;
-}
-  
+
+  if(!partnerId){
+    return toast("Partner account not ready");
+  }
+
+  const next = partnerData.dutyStatus !== "online";
+
+  // Online hone se pehle QR verification zaroori
+  if(next){
+
+    if(!partnerStoreId){
+      return toast("Admin se pehle Store assign karwayein.");
+    }
+
+    if(!storeQrVerified){
+      return toast("Pehle slot book karein aur Store QR scan karein.");
+    }
+
+    if(verifiedStoreId !== partnerStoreId){
+      storeQrVerified = false;
+      return toast("Scanned QR aapke assigned Store ka nahi hai.");
+    }
+
+    const selectedDate = $("riderSlotDate").value;
+    const selectedSlot = $("riderSlotTime").value;
+
+    if(
+      selectedDate !== verifiedSlotDate ||
+      selectedSlot !== verifiedSlotTime
+    ){
+      storeQrVerified = false;
+      return toast("Slot badal gaya hai. Dobara QR scan karein.");
+    }
+  }
+
   try{
-    await setDoc(doc(db,"deliveryPartners",partnerId),{dutyStatus:next?"online":"offline",dutyUpdatedAt:serverTimestamp()},{merge:true});
-    partnerData.dutyStatus=next?"online":"offline";
+
+    await setDoc(
+      doc(db,"deliveryPartners",partnerId),
+      {
+        dutyStatus: next ? "online" : "offline",
+        dutyUpdatedAt: serverTimestamp()
+      },
+      {merge:true}
+    );
+
+    partnerData.dutyStatus = next ? "online" : "offline";
+
     setDutyUI(next);
-    if(next) startLocation(); else stopLocation();
-    toast(next?"You are now Online":"You are now Offline");
-  }catch(err){console.error(err);toast("Duty status update failed");}
+
+    if(next){
+      startLocation();
+    }else{
+      stopLocation();
+    }
+
+    toast(next ? "You are now Online" : "You are now Offline");
+
+  }catch(err){
+    console.error(err);
+    toast("Duty status update failed");
+  }
 }
 
 function startLocation(){
