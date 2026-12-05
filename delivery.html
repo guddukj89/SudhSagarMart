@@ -2265,6 +2265,29 @@ async function bookRiderSlot() {
 }
 
 $("bookRiderSlotBtn").addEventListener("click", bookRiderSlot);
+
+ // QR verification reset when date or slot changes
+function resetStoreQrVerification() {
+  storeQrVerified = false;
+  verifiedStoreId = "";
+  verifiedSlotDate = "";
+  verifiedSlotTime = "";
+
+  if ($("riderQrStatus")) {
+    $("riderQrStatus").textContent =
+      "Date/Slot badal gaya. Dobara Store QR scan karein.";
+  }
+}
+
+$("riderSlotDate").addEventListener(
+  "change",
+  resetStoreQrVerification
+);
+
+$("riderSlotTime").addEventListener(
+  "change",
+  resetStoreQrVerification
+); 
 async function startRiderQrScan() {
   const status = $("riderQrStatus");
   const reader = $("riderQrReader");
