@@ -1710,6 +1710,16 @@ async function loadPartner(){
   partnerData=snap.exists()?snap.data():{};
   partnerStoreId=partnerData.storeId||partnerData.assignedStoreId||"";
   partnerStoreName=partnerData.storeName||partnerData.assignedStoreName||"";
+  // Reset QR verification on partner reload/login
+storeQrVerified = false;
+verifiedStoreId = "";
+verifiedSlotDate = "";
+verifiedSlotTime = "";
+
+if($("riderQrStatus")){
+  $("riderQrStatus").textContent =
+    "Slot book karne ke baad Store par QR scan karein.";
+}
   fillProfile();
   setDutyUI(partnerData.dutyStatus==="online");
 }
