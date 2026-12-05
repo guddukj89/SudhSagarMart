@@ -2290,15 +2290,49 @@ async function startRiderQrScan() {
           riderQrScanner = null;
 
           status.textContent = "QR verify ho raha hai...";
+// QR ka type bhi verify karein
+if(payload.type !== "SSM_STORE_QR"){
+  throw new Error("Invalid Sudh Sagar Mart QR.");
+}
 
-          const result = await validateStoreQrScan({
-            token: payload.token,
-            storeId: payload.storeId
-          });
+// Rider ke assigned store se match karein
+if(String(payload.storeId) !== String(partnerStoreId)){
+  throw new Error("Yeh QR aapke assigned Store ka nahi hai.");
+}
 
-          status.textContent =
-            result.data?.message || "Store check-in successful!";
-          toast("Store QR check-in successful!");
+// Slot select hona zaroori hai
+const selectedDate = $("riderSlotDate").value;
+const selectedSlot = $("riderSlotTime").value;
+
+if(!selectedDate || !selectedSlot){
+  throw new Error("Pehle apna date aur delivery slot select karein.");
+}
+
+status.textContent = "Server se QR verify ho raha hai...";
+
+// Backend verification
+const result = await validateStoreQrScan({
+  token: payload.token,
+  storeId: payload.storeId,
+  slotDate: selectedDate,
+  slotTime: selectedSlot
+});
+
+if(!result.data || result.data.verified !== true){
+  throw new Error("Server ne QR verification approve nahi kiya.");
+}
+
+// Verification successful
+storeQrVerified = true;
+verifiedStoreId = result.data.storeId;
+verifiedSlotDate = selectedDate;
+verifiedSlotTime = selectedSlot;
+
+status.textContent =
+  result.data.message || "Store QR Verified Successfully!";
+
+toast("Store QR Verified. Ab Online ho sakte hain.");
+          
         } catch (error) {
           console.error("QR scan error:", error);
           status.textContent =
