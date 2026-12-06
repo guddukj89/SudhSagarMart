@@ -2785,46 +2785,36 @@ const rows = data.sellers.filter(s => {
 </tr>`).join(""):`<tr><td colspan="6" class="empty">No sellers found</td></tr>`;
 }
 
-async function setSellerKYC(id,status){
+async function setSellerKYC(id, status) {
 
-  if(!id || !status) return;
+  if (!id || !status) return;
 
-  const seller =
-    data.sellers.find(
-      s => String(s.id) === String(id)
-    );
+  const seller = data.sellers.find(
+    s => String(s.id) === String(id)
+  );
 
-  if(!seller){
-
+  if (!seller) {
     alert("Seller nahi mila.");
-
     return;
   }
-
 
   // Store security check
-  if(
-    seller.storeId &&
-    String(seller.storeId) !==
-    String(currentAdmin.storeId)
-  ){
-
-    alert(
-      "Dusre Store ke seller ka KYC update nahi kar sakte."
-    );
-
+  if (
+    !currentAdmin.storeId ||
+    String(seller.storeId || "") !== String(currentAdmin.storeId)
+  ) {
+    alert("Is Store ke seller ka hi KYC update kar sakte hain.");
     return;
   }
 
-
-  try{
+  try {
 
     await db
       .collection("Sellers")
       .doc(id)
       .update({
 
-        kycStatus:status,
+        kycStatus: status,
 
         accountStatus:
           status === "approved"
@@ -2836,34 +2826,22 @@ async function setSellerKYC(id,status){
             ? firebase.firestore.FieldValue.serverTimestamp()
             : null,
 
-        approvedBy:
-          currentAdmin.uid,
+        approvedBy: currentAdmin.uid,
 
         updatedAt:
           firebase.firestore.FieldValue.serverTimestamp()
 
       });
 
+    alert("Seller KYC status successfully update ho gaya.");
 
-    alert(
-      "Seller KYC status successfully update ho gaya."
-    );
+  } catch (error) {
 
+    console.error("Seller KYC update error:", error);
 
-  }catch(error){
-
-    console.error(
-      "Seller KYC update error:",
-      error
-    );
-
-    alert(
-      "KYC update failed:\n" +
-      error.message
-    );
+    alert("KYC update failed:\n" + error.message);
 
   }
-
 }
 function renderProducts() {
   const q = (document.getElementById("productSearch")?.value || "").toLowerCase();
