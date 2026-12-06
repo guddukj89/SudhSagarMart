@@ -3031,44 +3031,26 @@ async function saveProduct(){
 
     let productRef;
 
+// EDIT PRODUCT
+if (id) {
+  const oldProduct = data.products.find(p => p.id === id);
 
-    // EDIT PRODUCT
-    if(id){
+  if (
+    !oldProduct ||
+    String(oldProduct.storeId || "") !== String(currentAdmin.storeId || "")
+  ) {
+    alert("Product nahi mila ya ye dusre Store ka hai.");
+    return;
+  }
 
-      productRef =
-        db.collection("products")
-          .doc(id);
+  productRef = db.collection("products").doc(id);
 
+  productData.storeId = oldProduct.storeId;
+  productData.storeName = oldProduct.storeName || currentAdmin.storeName;
 
-      // Existing product ka store change nahi hoga
-      const oldProduct =
-        data.products.find(
-          p => p.id === id
-        );
-
-
-      if(oldProduct){
-
-        productData.storeId =
-          oldProduct.storeId ||
-          currentAdmin.storeId;
-
-        productData.storeName =
-          oldProduct.storeName ||
-          currentAdmin.storeName;
-
-      }
-
-
-      await productRef.set(
-        productData,
-        {
-          merge:true
-        }
-      );
-
-    }
-
+  await productRef.set(productData, { merge: true });
+}
+    
 
     // NEW PRODUCT
     else{
