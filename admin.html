@@ -2762,7 +2762,19 @@ const recentOrders = data.orders.filter(o => {
 }
 function renderSellers(){
  const q=(document.getElementById("sellerSearch")?.value||"").toLowerCase();
- const rows=data.sellers.filter(s=>JSON.stringify(s).toLowerCase().includes(q));
+const storeId = String(currentAdmin.storeId || "");
+
+const rows = data.sellers.filter(s => {
+  if (String(s.storeId || "") !== storeId) {
+    return false;
+  }
+
+  return [s.name, s.shopName, s.mobile, s.email]
+    .join(" ")
+    .toLowerCase()
+    .includes(q);
+});
+  
  document.getElementById("sellerTable").innerHTML=rows.length?rows.map(s=>`<tr>
 <td><b>${esc(s.name)}</b><br>${esc(s.shopName||"")}</td>
 <td>${esc(s.mobile||"")}<br>${esc(s.email||"")}</td>
