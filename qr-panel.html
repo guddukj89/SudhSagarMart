@@ -187,7 +187,9 @@ button{width:100%;padding:13px;border:0;border-radius:9px;font-weight:bold;font-
     }
   }
 
-  
+  // LIVE START / STOP button events
+$("start").addEventListener("click", startLive);
+$("stop").addEventListener("click", stopLive);
 
     try {
       if (!firebase.apps.length) {
