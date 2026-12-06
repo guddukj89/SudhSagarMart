@@ -2865,15 +2865,34 @@ async function setSellerKYC(id,status){
   }
 
 }
-function renderProducts(){
- const q=(document.getElementById("productSearch")?.value||"").toLowerCase();
- const rows=data.products.filter(p=>JSON.stringify(p).toLowerCase().includes(q));
- document.getElementById("productTable").innerHTML=rows.length?rows.map(p=>`<tr>
-<td><b>${esc(p.productName||p.name)}</b><br><small>${esc(p.description||"")}</small></td><td>${esc(p.sellerName||p.seller||"")}<br><small>${esc(p.sellerId||"")}</small></td>
-<td>${esc(p.category||"")}</td><td>${money(p.price)}<br><del>${money(p.mrp||p.oldPrice)}</del></td><td>${esc(p.stock)}</td>
-<td><span class="badge ${p.status==="approved"?"":"wait"}">${esc(p.status||"pending")}</span></td>
-<td class="actions">${p.status!=="approved"?`<button class="success" onclick="setProductStatus('${esc(p.id)}','approved')">Approve</button>`:""}${p.status!=="rejected"?`<button class="danger" onclick="setProductStatus('${esc(p.id)}','rejected')">Reject</button>`:""}<button class="secondary" onclick="editProduct('${esc(p.id)}')">Edit</button><button class="danger" onclick="deleteDoc('products','${esc(p.id)}')">Delete</button></td>
-</tr>`).join(""):`<tr><td colspan="7" class="empty">No products found</td></tr>`;
+function renderProducts() {
+  const q = (document.getElementById("productSearch")?.value || "").toLowerCase();
+  const storeId = String(currentAdmin.storeId || "");
+
+  const rows = data.products.filter(p => {
+    if (String(p.storeId || "") !== storeId) {
+      return false;
+    }
+
+    return JSON.stringify(p).toLowerCase().includes(q);
+  });
+
+  document.getElementById("productTable").innerHTML = rows.length
+    ? rows.map(p => `<tr>
+      <td><b>${esc(p.productName || p.name)}</b><br><small>${esc(p.description || "")}</small></td>
+      <td>${esc(p.sellerName || p.seller || "")}<br><small>${esc(p.sellerId || "")}</small></td>
+      <td>${esc(p.category || "")}</td>
+      <td>${money(p.price)}<br><del>${money(p.mrp || p.oldPrice)}</del></td>
+      <td>${esc(p.stock)}</td>
+      <td><span class="badge ${p.status === "approved" ? "" : "wait"}">${esc(p.status || "pending")}</span></td>
+      <td class="actions">
+        ${p.status !== "approved" ? `<button class="success" onclick="setProductStatus('${esc(p.id)}','approved')">Approve</button>` : ""}
+        ${p.status !== "rejected" ? `<button class="danger" onclick="setProductStatus('${esc(p.id)}','rejected')">Reject</button>` : ""}
+        <button class="secondary" onclick="editProduct('${esc(p.id)}')">Edit</button>
+        <button class="danger" onclick="deleteDoc('products','${esc(p.id)}')">Delete</button>
+      </td>
+    </tr>`).join("")
+    : `<tr><td colspan="7" class="empty">No products found</td></tr>`;
 }
 async function setProductStatus(id,status){await db.collection("products").doc(id).update({status,approved:status==="approved",approvedAt:status==="approved"?firebase.firestore.FieldValue.serverTimestamp():null})}
 function editProduct(id){const p=data.products.find(x=>x.id===id);if(!p)return;document.getElementById("productId").value=id;document.getElementById("productName").value=p.productName||p.name||"";document.getElementById("productPrice").value=p.price||"";document.getElementById("productMrp").value=p.mrp||p.oldPrice||"";document.getElementById("productStock").value=p.stock||0;document.getElementById("productCategory").value=p.category||"";document.getElementById("productSeller").value=p.sellerName||p.seller||"";document.getElementById("productSellerId").value=p.sellerId||"";document.getElementById("productImage").value=p.imageURL||p.image||"";document.getElementById("productDescription").value=p.description||"";document.getElementById("productStatus").value=p.status||"pending";showSection("products",document.querySelectorAll(".navbtn")[2]);window.scrollTo(0,0)}
