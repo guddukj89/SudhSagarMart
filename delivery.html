@@ -2318,79 +2318,145 @@ async function startRiderQrScan() {
             return;
           }
 
-          await riderQrScanner.stop();
-          riderQrScanner.clear();
+
+async function startRiderQrScan() {
+  const status = $("riderQrStatus");
+
+  if (!currentUser || !partnerId) {
+    status.textContent = "Pehle Delivery Partner login karein.";
+    return;
+  }
+
+  if (!partnerStoreId) {
+    status.textContent = "Admin se pehle Store assign karwayein.";
+    return;
+  }
+
+  if (riderQrScanner) {
+    toast("QR Scanner pehle se chal raha hai.");
+    return;
+  }
+
+  if (typeof Html5Qrcode === "undefined") {
+    status.textContent = "QR Scanner library load nahi hui. Page refresh karein.";
+    return;
+  }
+
+  const selectedDate = $("riderSlotDate").value;
+  const selectedSlot = $("riderSlotTime").value;
+
+  if (!selectedDate || !selectedSlot) {
+    status.textContent = "Pehle date aur delivery slot select karein.";
+    return;
+  }
+
+  if (qrProcessing) return;
+
+  try {
+    riderQrScanner = new Html5Qrcode("riderQrReader");
+    status.textContent = "Camera khul raha hai...";
+
+    await riderQrScanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 230, height: 230 } },
+
+      async (decodedText) => {
+        if (qrProcessing) return;
+        qrProcessing = true;
+
+        status.textContent = "QR verify ho raha hai...";
+
+        const scanner = riderQrScanner;
+
+        try {
+          const payload = JSON.parse(decodedText);
+
+          if (payload.type !== "SSM_STORE_QR") {
+            throw new Error("Invalid Sudh Sagar Mart QR.");
+          }
+
+          if (!payload.token || !payload.storeId) {
+            throw new Error("QR token ya Store ID missing hai.");
+          }
+
+          if (String(payload.storeId) !== String(partnerStoreId)) {
+            throw new Error("Yeh QR aapke assigned Store ka nahi hai.");
+          }
+
+          await scanner.stop();
+          await scanner.clear();
           riderQrScanner = null;
 
-          status.textContent = "QR verify ho raha hai...";
-// QR ka type bhi verify karein
-if(payload.type !== "SSM_STORE_QR"){
-  throw new Error("Invalid Sudh Sagar Mart QR.");
-}
+          status.textContent = "Server se QR verify ho raha hai...";
 
-// Rider ke assigned store se match karein
-if(String(payload.storeId) !== String(partnerStoreId)){
-  throw new Error("Yeh QR aapke assigned Store ka nahi hai.");
-}
+          const result = await validateStoreQrScan({
+            token: payload.token,
+            storeId: payload.storeId,
+            slotDate: selectedDate,
+            slotTime: selectedSlot
+          });
 
-// Slot select hona zaroori hai
-const selectedDate = $("riderSlotDate").value;
-const selectedSlot = $("riderSlotTime").value;
+          if (!result.data || result.data.verified !== true) {
+            throw new Error("Server ne QR verification approve nahi kiya.");
+          }
 
-if(!selectedDate || !selectedSlot){
-  throw new Error("Pehle apna date aur delivery slot select karein.");
-}
+          storeQrVerified = true;
+          verifiedStoreId = result.data.storeId;
+          verifiedSlotDate = selectedDate;
+          verifiedSlotTime = selectedSlot;
 
-status.textContent = "Server se QR verify ho raha hai...";
-
-// Backend verification
-const result = await validateStoreQrScan({
-  token: payload.token,
-  storeId: payload.storeId,
-  slotDate: selectedDate,
-  slotTime: selectedSlot
-});
-
-if(!result.data || result.data.verified !== true){
-  throw new Error("Server ne QR verification approve nahi kiya.");
-}
-
-// Verification successful
-storeQrVerified = true;
-verifiedStoreId = result.data.storeId;
-verifiedSlotDate = selectedDate;
-verifiedSlotTime = selectedSlot;
-
-status.textContent =
-  result.data.message || "Store QR Verified Successfully!";
-
-toast("Store QR Verified. Ab Online ho sakte hain.");
-          
-        } catch (error) {
-          console.error("QR scan error:", error);
           status.textContent =
-            error.message || "QR verify nahi hua. Dobara scan karein.";
+            result.data.message || "Store QR Verified Successfully!";
+
+          toast("QR Verified. Ab Online ho sakte hain.");
+
+        } catch (error) {
+          console.error("QR verification error:", error);
+
+          storeQrVerified = false;
+          verifiedStoreId = "";
+          verifiedSlotDate = "";
+          verifiedSlotTime = "";
+
+          status.textContent =
+            error.message || "QR verification failed.";
 
           if (riderQrScanner) {
             try {
               await riderQrScanner.stop();
-              riderQrScanner.clear();
+              await riderQrScanner.clear();
             } catch (_) {}
+
             riderQrScanner = null;
           }
+
+        } finally {
+          qrProcessing = false;
         }
       },
+
       () => {}
     );
 
     status.textContent = "Store ka LIVE QR camera ke saamne rakhein.";
+
   } catch (error) {
-    console.error("Camera error:", error);
+    console.error("Camera start error:", error);
+
     status.textContent =
-      "Camera nahi khula. Browser camera permission allow karein.";
+      "Camera nahi khula. Camera permission aur HTTPS check karein.";
+
+    if (riderQrScanner) {
+      try {
+        await riderQrScanner.clear();
+      } catch (_) {}
+    }
+
     riderQrScanner = null;
+    qrProcessing = false;
   }
 }
+
 
 $("startRiderQrBtn").addEventListener("click", startRiderQrScan);  
 </script>
