@@ -2894,8 +2894,48 @@ function renderProducts() {
     </tr>`).join("")
     : `<tr><td colspan="7" class="empty">No products found</td></tr>`;
 }
-async function setProductStatus(id,status){await db.collection("products").doc(id).update({status,approved:status==="approved",approvedAt:status==="approved"?firebase.firestore.FieldValue.serverTimestamp():null})}
-function editProduct(id){const p=data.products.find(x=>x.id===id);if(!p)return;document.getElementById("productId").value=id;document.getElementById("productName").value=p.productName||p.name||"";document.getElementById("productPrice").value=p.price||"";document.getElementById("productMrp").value=p.mrp||p.oldPrice||"";document.getElementById("productStock").value=p.stock||0;document.getElementById("productCategory").value=p.category||"";document.getElementById("productSeller").value=p.sellerName||p.seller||"";document.getElementById("productSellerId").value=p.sellerId||"";document.getElementById("productImage").value=p.imageURL||p.image||"";document.getElementById("productDescription").value=p.description||"";document.getElementById("productStatus").value=p.status||"pending";showSection("products",document.querySelectorAll(".navbtn")[2]);window.scrollTo(0,0)}
+async function setProductStatus(id, status) {
+  const product = data.products.find(p => p.id === id);
+
+  if (!product ||
+      String(product.storeId || "") !== String(currentAdmin.storeId || "")) {
+    alert("Aap is Store ke Product ko update nahi kar sakte.");
+    return;
+  }
+
+  await db.collection("products").doc(id).update({
+    status,
+    approved: status === "approved",
+    approvedAt: status === "approved"
+      ? firebase.firestore.FieldValue.serverTimestamp()
+      : null
+  });
+}
+  
+function editProduct(id) {
+  const p = data.products.find(x => x.id === id);
+
+  if (!p ||
+      String(p.storeId || "") !== String(currentAdmin.storeId || "")) {
+    alert("Aap is Store ke Product ko edit nahi kar sakte.");
+    return;
+  }
+
+  document.getElementById("productId").value = id;
+  document.getElementById("productName").value = p.productName || p.name || "";
+  document.getElementById("productPrice").value = p.price || "";
+  document.getElementById("productMrp").value = p.mrp || p.oldPrice || "";
+  document.getElementById("productStock").value = p.stock || 0;
+  document.getElementById("productCategory").value = p.category || "";
+  document.getElementById("productSeller").value = p.sellerName || p.seller || "";
+  document.getElementById("productSellerId").value = p.sellerId || "";
+  document.getElementById("productImage").value = p.imageURL || p.image || "";
+  document.getElementById("productDescription").value = p.description || "";
+  document.getElementById("productStatus").value = p.status || "pending";
+
+  showSection("products", document.querySelectorAll(".navbtn")[2]);
+  window.scrollTo(0, 0);
+}
 async function saveProduct(){
 
   // Admin ka Store check
