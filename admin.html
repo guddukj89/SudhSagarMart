@@ -2445,13 +2445,20 @@ function renderDashboard(){
   const now = Date.now();
   const last24 = now - (24 * 60 * 60 * 1000);
 
-  const recentOrders = data.orders.filter(o => {
-    const t = o.createdAt?.toDate
-      ? o.createdAt.toDate().getTime()
-      : new Date(o.createdAt || o.updatedAt || 0).getTime();
+  const storeId = String(currentAdmin.storeId || "");
 
-    return t >= last24 && t <= now;
-  });
+const recentOrders = data.orders.filter(o => {
+
+  if (String(o.storeId || "") !== storeId) {
+    return false;
+  }
+
+  const t = o.createdAt?.toDate
+    ? o.createdAt.toDate().getTime()
+    : new Date(o.createdAt || o.updatedAt || 0).getTime();
+
+  return t >= last24 && t <= now;
+});
 
   const amount = o =>
     Number(o.amount ?? o.total ?? 0);
