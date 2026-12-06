@@ -5041,7 +5041,62 @@ function clearCategory(){["categoryId","categoryName","categoryIcon"].forEach(id
 async function seedCategories(){const x=[["Fashion","👕"],["Electronics","📱"],["Grocery","🛒"],["Beauty","💄"],["Home","🏠"]];for(const [name,icon] of x)await db.collection("categories").doc(name.toLowerCase()).set({name,icon,status:"Active"},{merge:true});alert("Default categories created")}
 
 async function updateField(col,id,field,value){await db.collection(col).doc(id).update({[field]:value,updatedAt:firebase.firestore.FieldValue.serverTimestamp()})}
-async function deleteDoc(col,id){if(confirm("Delete this record?"))await db.collection(col).doc(id).delete()}
+async function deleteDoc(col, id) {
+
+  if (!currentAdmin.storeId) {
+    alert("Admin ke saath Store assign nahi hai.");
+    return;
+  }
+
+  // Sirf Products aur Sellers delete karne ki permission
+  const allowedCollections = {
+    products: "products",
+    sellers: "Sellers",
+    Sellers: "Sellers"
+  };
+
+  const collectionName = allowedCollections[col];
+
+  if (!collectionName) {
+    alert("Is collection ko delete karne ki permission nahi hai.");
+    return;
+  }
+
+  try {
+
+    const docRef = db.collection(collectionName).doc(id);
+    const snap = await docRef.get();
+
+    if (!snap.exists) {
+      alert("Record nahi mila.");
+      return;
+    }
+
+    const record = snap.data();
+
+    if (
+      String(record.storeId || "") !==
+      String(currentAdmin.storeId)
+    ) {
+      alert("Aap dusre Store ka record delete nahi kar sakte.");
+      return;
+    }
+
+    if (!confirm("Kya aap is record ko delete karna chahte hain?")) {
+      return;
+    }
+
+    await docRef.delete();
+
+    alert("Record successfully delete ho gaya.");
+
+  } catch (error) {
+
+    console.error("Delete error:", error);
+    alert("Delete failed: " + error.message);
+
+  }
+}
 
 function loadSettings(){document.getElementById("setStoreName").value=data.settings.storeName||"Sudh Sagar Mart";document.getElementById("setPhone").value=data.settings.phone||"";document.getElementById("setEmail").value=data.settings.email||"";document.getElementById("setCommission").value=data.settings.commission??10;document.getElementById("setCurrency").value=data.settings.currency||"₹";document.getElementById("setDelivery").value=data.settings.delivery??0;document.getElementById("setAddress").value=data.settings.address||""}
 async function saveSettings(){
