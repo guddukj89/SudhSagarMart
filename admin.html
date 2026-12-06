@@ -2781,7 +2781,7 @@ const rows = data.sellers.filter(s => {
 <td>${esc(s.city||"")}<br>${esc(s.shopAddress||"")}</td>
 <td><span class="badge ${s.kycStatus==="approved"?"":"wait"}">${esc(s.kycStatus||"pending")}</span></td>
 <td class="doclinks">${s.panDocument?`<a href="${esc(s.panDocument)}" target="_blank">PAN</a>`:""}${s.aadhaarDocument?`<a href="${esc(s.aadhaarDocument)}" target="_blank">Aadhaar</a>`:""}${s.shopDocument?`<a href="${esc(s.shopDocument)}" target="_blank">Shop Proof</a>`:""}</td>
-<td class="actions">${s.kycStatus!=="approved"?`<button class="success" onclick="setSellerKYC('${esc(s.id)}','approved')">Approve</button>`:""}${s.kycStatus!=="rejected"?`<button class="danger" onclick="setSellerKYC('${esc(s.id)}','rejected')">Reject</button>`:""}<button class="secondary" onclick="deleteDoc('sellers','${esc(s.id)}')">Delete</button></td>
+<td class="actions">${s.kycStatus!=="approved"?`<button class="success" onclick="setSellerKYC('${esc(s.id)}','approved')">Approve</button>`:""}${s.kycStatus!=="rejected"?`<button class="danger" onclick="setSellerKYC('${esc(s.id)}','rejected')">Reject</button>`:""}<button class="secondary" onclick="deleteDoc('Sellers','${esc(s.id)}')">Delete</button></td>
 </tr>`).join(""):`<tr><td colspan="6" class="empty">No sellers found</td></tr>`;
 }
 
