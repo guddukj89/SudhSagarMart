@@ -1630,29 +1630,42 @@ function renderCategories(){
           ? (p[5] <= 0)
           : false;
 
-      // Product ki multiple images
-      let imageList = [];
 
-      if(Array.isArray(p[9])){
-        imageList =
-          p[9].filter(Boolean);
-      }
+// Product ki multiple images
+let imageList = [];
 
-      // Agar multiple images nahi hain
-      if(!imageList.length && p[4]){
-        imageList = [p[4]];
-      }
+// Multiple images: array format
+if(Array.isArray(p[9])){
+  imageList = p[9]
+    .filter(img => typeof img === "string" && img.trim())
+    .map(img => img.trim());
+}
 
-      // Maximum 5 images
-      imageList =
-        imageList.slice(0,5);
+// Single image fallback
+if(!imageList.length && p[4]){
+  imageList = [String(p[4]).trim()];
+}
 
-      // Safety fallback
-      if(!imageList.length){
-        imageList = [
-          "https://via.placeholder.com/500x400?text=No+Image"
-        ];
-      }
+// Object format fallback
+if(!imageList.length && !Array.isArray(p)){
+  imageList = [
+    p.imageUrl,
+    p.imageURL,
+    p.image,
+    p.image1
+  ].filter(img => typeof img === "string" && img.trim());
+}
+
+// Maximum 5 images
+imageList = imageList.slice(0,5);
+
+// No image fallback
+if(!imageList.length){
+  imageList = [
+    "https://placehold.co/500x400?text=No+Image"
+  ];
+}
+
 
       return `
 
