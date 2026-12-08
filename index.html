@@ -4552,10 +4552,12 @@ productImages =
                 Number(p.price) || 0,
 
                 Number(p.mrp || p.price) || 0,
-
-                productImages[0] ||
+productImages[0] ||
+p.imageUrl ||
 p.imageURL ||
+p.image ||
 "",
+                
 
                 p.stock == null
                     ? 0
